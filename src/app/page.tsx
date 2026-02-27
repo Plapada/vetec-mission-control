@@ -14,6 +14,8 @@ import {
   Zap,
 } from 'lucide-react';
 
+import { QuickActionModal } from '@/components/QuickActionModal';
+
 interface ActivityItem {
   id: number;
   agent_name: string;
@@ -59,6 +61,21 @@ export default function CommandCenter() {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [metrics, setMetrics] = useState<EcommerceMetric | null>(null);
   const [vetAlerts, setVetAlerts] = useState(0);
+
+  // Modal State
+  const [modalState, setModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    actionType: 'sync' | 'report' | 'deliveries' | 'train' | 'statement';
+  }>({
+    isOpen: false,
+    title: '',
+    actionType: 'sync'
+  });
+
+  const openAction = (title: string, actionType: 'sync' | 'report' | 'deliveries' | 'train' | 'statement') => {
+    setModalState({ isOpen: true, title, actionType });
+  };
 
   useEffect(() => {
     // Fetch AI activity log
@@ -197,19 +214,43 @@ export default function CommandCenter() {
             <h2>⚡ Ações Rápidas</h2>
           </div>
           <div className="quick-actions" style={{ flexDirection: 'column', gap: '10px' }}>
-            <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+            <button
+              className="btn btn-primary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => openAction('Extrato de Vendas', 'statement')}
+            >
+              <DollarSign size={16} />
+              Ver Extrato de Vendas
+            </button>
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => openAction('Sincronização ERP', 'sync')}
+            >
               <RefreshCw size={16} />
               Sincronizar ERP Bling
             </button>
-            <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => openAction('Relatório de Validades', 'report')}
+            >
               <FileText size={16} />
               Gerar Relatório de Validade
             </button>
-            <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => openAction('Entregas Pendentes', 'deliveries')}
+            >
               <Package size={16} />
               Verificar Entregas Pendentes
             </button>
-            <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => openAction('Treinamento IA', 'train')}
+            >
               <Bot size={16} />
               Treinar Agentes com Novos Dados
             </button>
@@ -227,6 +268,13 @@ export default function CommandCenter() {
           </div>
         </div>
       </div>
+
+      <QuickActionModal
+        isOpen={modalState.isOpen}
+        onClose={() => setModalState(prev => ({ ...prev, isOpen: false }))}
+        title={modalState.title}
+        actionType={modalState.actionType}
+      />
     </>
   );
 }
